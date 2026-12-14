@@ -1,5 +1,6 @@
 'use client';
 
+import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 
 const ID = 'G-N90GMF0C81';
@@ -13,6 +14,8 @@ declare global {
 }
 
 export default function AnalyticsConsent() {
+  const en = usePathname().startsWith('/en/');
+  const label = en ? 'Analytics cookies' : 'Analiz çerezleri';
   const [choice, setChoice] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
   const initialized = useRef(false);
@@ -56,11 +59,22 @@ export default function AnalyticsConsent() {
     setOpen(false);
   }
 
-  return <>
-    <button className="analytics-settings" onClick={() => setOpen(true)}>Çerez tercihleri</button>
-    {open && <section className="analytics-consent" aria-label="Analiz çerezleri" aria-live="polite">
-      <p><strong>Analiz çerezleri</strong><br />İzninizle Google Analytics kullanarak ziyaretleri ve site etkileşimlerini ölçüyoruz. Veriler Google ile paylaşılır. Tercihinizi istediğiniz zaman değiştirebilirsiniz. <a href="https://policies.google.com/privacy" target="_blank" rel="noreferrer">Google gizlilik politikası</a></p>
-      <div><button onClick={() => choose('rejected')}>Reddet</button><button onClick={() => choose('accepted')}>Kabul et</button></div>
+  return <div lang={en ? 'en' : 'tr'}>
+    <button className="analytics-settings" onClick={() => setOpen(true)}>
+      {en ? 'Cookie preferences' : 'Çerez tercihleri'}
+    </button>
+    {open && <section className="analytics-consent" aria-label={label} aria-live="polite">
+      <p><strong>{label}</strong><br />
+        {en
+          ? 'With your consent, we use Google Analytics to measure visits and interactions. Data is shared with Google. You can change your choice at any time.'
+          : 'İzninizle Google Analytics kullanarak ziyaretleri ve site etkileşimlerini ölçüyoruz. Veriler Google ile paylaşılır. Tercihinizi istediğiniz zaman değiştirebilirsiniz.'}{' '}
+        <a href={en ? '/en/privacy/' : '/privacy/'}>{en ? 'Our privacy policy' : 'Gizlilik politikamız'}</a>
+        {' · '}<a href="https://policies.google.com/privacy" target="_blank" rel="noreferrer">{en ? 'Google Privacy Policy' : 'Google gizlilik politikası'}</a>
+      </p>
+      <div>
+        <button onClick={() => choose('rejected')}>{en ? 'Decline' : 'Reddet'}</button>
+        <button onClick={() => choose('accepted')}>{en ? 'Accept' : 'Kabul et'}</button>
+      </div>
     </section>}
-  </>;
+  </div>;
 }

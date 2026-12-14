@@ -192,6 +192,8 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
             </a>
           </div>
           <div className="footer-meta">
+            <a href="/privacy/">Gizlilik Politikası</a>
+            <a href="/turfline/privacy/">Turfline Gizlilik Politikası</a>
             <span>© 2026 ACK TECHS</span>
             <a href={ackPath('/#urunler')}>ÜRÜNLERE DÖN ↑</a>
           </div>

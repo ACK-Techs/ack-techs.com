@@ -1,0 +1,25 @@
+.policy {
+  width: min(45rem, 90%);
+  margin-inline: auto;
+  padding: 1.5rem 0 8rem;
+  overflow-wrap: anywhere;
+}
+.policy nav, .policy nav a {
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+  min-height: 44px;
+}
+.policy nav {
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line-strong);
+  padding-bottom: 1rem;
+  margin-bottom: clamp(2rem, 6vw, 4rem);
+}
+.policy a { color: var(--brand-light); text-decoration: underline; text-underline-offset: .22em; }
+.policy nav a:first-child { color: var(--text); font-weight: 600; text-decoration: none; }
+.policy h1 { font-size: clamp(2rem, 5vw, 3.5rem); letter-spacing: -.045em; line-height: 1.1; }
+.policy h2 { margin-top: 2rem; font-weight: 600; font-size: 1.35rem; }
+.policy p { margin-top: .8rem; line-height: 1.75; color: #c8cdd5; }
+.policy time { color: var(--text-2); font-size: .9rem; }
+.policy footer { border-top: 1px solid var(--line-strong); margin-top: 3rem; padding-top: 1.5rem; }
