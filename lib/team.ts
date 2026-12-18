@@ -133,6 +133,6 @@ export const team: TeamMember[] = [
     "tags": ["Computer Engineering", "Simulation"],
     "color": "#ffd1b8",
     "linkedin": "https://www.linkedin.com/in/yesim-arslan/",
-    "photo": "yesim-arslan.webp"
+    "photo": "yesim-arslan-clean.webp"
   },
 ];
