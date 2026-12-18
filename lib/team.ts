@@ -125,14 +125,14 @@ export const team: TeamMember[] = [
     "github": "https://github.com/dodovlski"
   },
   {
-    "name": "Nisan Aksu",
-    "initials": "NA",
-    "role": "Co-Founder · Marketing & Social Media",
+    "name": "Yeşim Arslan",
+    "initials": "YA",
+    "role": "Frontend Developer",
     "company": "ACK Techs",
-    "bio": "Gazi Üniversitesi’nde istatistik eğitimi alıyor; HUAWEI Student Developers Türkiye’de çekirdek ekip üyesi olarak topluluk çalışmalarına katılıyor. ACK Techs’in pazarlama ve sosyal medya çalışmalarını yöneterek ürünlerin hikâyesini dijital kanallarda paylaşıyor.",
-    "tags": ["Marketing", "Social Media", "Content", "Community"],
+    "bio": "Muğla Sıtkı Koçman Üniversitesi’nde bilgisayar mühendisliği eğitimi aldı. Arena ile havalimanı bagaj tarama süreçlerini modelleyen bir simülasyon projesinde çalıştı.",
+    "tags": ["Computer Engineering", "Simulation"],
     "color": "#ffd1b8",
-    "linkedin": "https://www.linkedin.com/in/nisanaksu/",
-    "photo": "nisan-aksu-clean.jpeg"
+    "linkedin": "https://www.linkedin.com/in/yesim-arslan/",
+    "photo": "yesim-arslan.webp"
   },
 ];
