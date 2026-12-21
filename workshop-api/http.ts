@@ -1,50 +1,42 @@
-import { NextResponse, type NextRequest } from 'next/server';
-import { allowEntry, endSession, readSession, startSession, verifyInstructor } from '@/lib/workshop/auth';
-import { createQuestion, instructorQuestions, saveAnswer, setQuestionStatus, studentQuestions } from '@/lib/workshop/questions';
-import { limits } from '@/lib/workshop/types';
+import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
+import { allowsOrigin, allowEntry, endSession, readSession, startSession, verifyInstructor } from './auth.ts';
+import { createQuestion, instructorQuestions, saveAnswer, setQuestionStatus, studentQuestions } from './questions.ts';
+import { limits } from './contract.ts';
+import { db } from './db.ts';
 
 const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/;
 const maxBody = 16 * 1024;
 
-export const runtime = 'nodejs';
-export const dynamic = 'force-dynamic';
-
 class RequestError extends Error {
-  constructor(public status: number, message: string) {
+  status: number;
+
+  constructor(status: number, message: string) {
     super(message);
+    this.status = status;
   }
 }
 
-function json(payload: unknown, status = 200) {
-  return NextResponse.json(payload, { status, headers: { 'Cache-Control': 'private, no-store' } });
+function json(response: ServerResponse, payload: unknown, status = 200) {
+  response.writeHead(status, {
+    'Cache-Control': 'private, no-store',
+    'Content-Type': 'application/json; charset=utf-8',
+    'X-Content-Type-Options': 'nosniff',
+  });
+  response.end(JSON.stringify(payload));
 }
 
-function sameOrigin(request: NextRequest) {
-  const origin = request.headers.get('origin');
-  const protocol = process.env.VERCEL === '1' ? 'https:' : request.nextUrl.protocol;
-  const host = request.headers.get('host') ?? request.nextUrl.host;
-  return origin === protocol + '//' + host;
-}
-
-async function readBody(request: NextRequest): Promise<Record<string, unknown>> {
-  const contentType = request.headers.get('content-type')?.split(';')[0].trim().toLowerCase();
+async function readBody(request: IncomingMessage): Promise<Record<string, unknown>> {
+  const contentType = request.headers['content-type']?.split(';')[0].trim().toLowerCase();
   if (contentType !== 'application/json') throw new RequestError(415, 'JSON gövdesi gerekli.');
-  if (!request.body) throw new RequestError(400, 'Gönderilen veri eksik.');
 
-  const reader = request.body.getReader();
   const decoder = new TextDecoder('utf-8', { fatal: true });
   let size = 0;
   let raw = '';
   try {
-    for (;;) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      size += value.length;
-      if (size > maxBody) {
-        await reader.cancel();
-        throw new RequestError(413, 'Gönderilen veri çok uzun.');
-      }
-      raw += decoder.decode(value, { stream: true });
+    for await (const chunk of request.iterator({ destroyOnReturn: false })) {
+      size += chunk.length;
+      if (size > maxBody) throw new RequestError(413, 'Gönderilen veri çok uzun.');
+      raw += decoder.decode(chunk, { stream: true });
     }
     raw += decoder.decode();
     const data: unknown = JSON.parse(raw);
@@ -52,9 +44,8 @@ async function readBody(request: NextRequest): Promise<Record<string, unknown>> 
       return data as Record<string, unknown>;
     }
   } catch (error) {
+    request.resume();
     if (error instanceof RequestError) throw error;
-  } finally {
-    reader.releaseLock();
   }
   throw new RequestError(400, 'Gönderilen veri okunamadı.');
 }
@@ -69,20 +60,28 @@ function missing(): never {
   throw new RequestError(404, 'Soru veya işlem bulunamadı.');
 }
 
-async function handle(request: NextRequest, context: { params: Promise<{ path: string[] }> }) {
+async function handle(request: IncomingMessage, response: ServerResponse) {
+  const reply = (payload: unknown, status?: number) => json(response, payload, status);
   try {
-    const { path: [role, resource, id, action, ...rest] } = await context.params;
+    const url = new URL(request.url ?? '/', 'http://workshop');
+    const prefix = '/atolye/api/';
+    if (!url.pathname.startsWith(prefix)) missing();
+    const pathname = url.pathname.slice(prefix.length).replace(/\/$/, '');
     const { method } = request;
+    if (pathname === 'health' && method === 'GET') {
+      db.prepare('SELECT 1 FROM workshop_questions LIMIT 1').get();
+      return reply({ ok: true });
+    }
+    const [role, resource, id, action, ...rest] = pathname.split('/');
     if ((role !== 'student' && role !== 'instructor') || rest.length) missing();
-    if (method !== 'GET' && !sameOrigin(request)) {
+    if (method !== 'GET' && !allowsOrigin(request.headers.origin)) {
       throw new RequestError(403, 'Bu istek atölye sayfasından gönderilmelidir.');
     }
 
     if (resource === 'session' && !id) {
       if (method === 'DELETE') {
-        const response = json({ ok: true });
-        await endSession(request, response, role);
-        return response;
+        endSession(request, response, role);
+        return reply({ ok: true });
       }
 
       if (method === 'POST') {
@@ -90,10 +89,10 @@ async function handle(request: NextRequest, context: { params: Promise<{ path: s
         const name = field(body.name, limits.name);
         if (!name) throw new RequestError(400, 'Ad alanını doldur.');
         if (role === 'student') {
-          const existing = await readSession(request, role);
-          if (existing) return json({ name: existing.name });
+          const existing = readSession(request, role);
+          if (existing) return reply({ name: existing.name });
         }
-        if (!(await allowEntry(request, role))) {
+        if (!(allowEntry(request, role))) {
           throw new RequestError(429, 'Çok fazla deneme yapıldı. Birkaç dakika sonra tekrar dene.');
         }
 
@@ -107,21 +106,20 @@ async function handle(request: NextRequest, context: { params: Promise<{ path: s
           version = await verifyInstructor(account, password);
           if (!version) throw new RequestError(401, 'Kullanıcı adı veya şifre hatalı.');
         }
-        const response = json({ name: account });
-        await startSession(response, role, account, version);
-        return response;
+        startSession(request, response, role, account, version);
+        return reply({ name: account });
       }
     }
 
-    const session = await readSession(request, role);
+    const session = readSession(request, role);
     if (!session) throw new RequestError(401, 'Devam etmek için oturum aç.');
-    if (resource === 'session' && !id && method === 'GET') return json({ name: session.name });
+    if (resource === 'session' && !id && method === 'GET') return reply({ name: session.name });
     if (resource !== 'questions') missing();
 
     if (role === 'student') {
       if (method === 'GET' && !id) {
-        const selected = request.nextUrl.searchParams.get('selected');
-        return json(await studentQuestions(session.token_hash, selected && uuid.test(selected) ? selected : null));
+        const selected = url.searchParams.get('selected');
+        return reply(studentQuestions(session.token_hash, selected && uuid.test(selected) ? selected : null));
       }
 
       if (method === 'POST' && id && uuid.test(id) && action === 'answer') {
@@ -130,17 +128,17 @@ async function handle(request: NextRequest, context: { params: Promise<{ path: s
         if (body.text !== undefined && !answer) {
           throw new RequestError(400, 'Geçerli bir yanıt gir.');
         }
-        const outcome = await saveAnswer(id, session.token_hash, body.choice, answer);
+        const outcome = saveAnswer(id, session.token_hash, body.choice, answer);
         if (outcome === 'missing') missing();
         if (outcome === 'closed') throw new RequestError(409, 'Bu soru kapatıldı.');
         if (outcome === 'duplicate') throw new RequestError(409, 'Bu soruyu zaten yanıtladın.');
         if (outcome === 'invalid') throw new RequestError(400, 'Geçerli bir yanıt gir.');
-        return json({ ok: true }, 201);
+        return reply({ ok: true }, 201);
       }
       missing();
     }
 
-    if (method === 'GET' && !id) return json(await instructorQuestions());
+    if (method === 'GET' && !id) return reply(instructorQuestions());
 
     if (method === 'POST' && !id) {
       const { kind, prompt: input, options: choices } = await readBody(request);
@@ -159,7 +157,7 @@ async function handle(request: NextRequest, context: { params: Promise<{ path: s
           throw new RequestError(400, 'Her şık için farklı bir metin gir.');
         }
       }
-      return json(await createQuestion(prompt, kind, options), 201);
+      return reply(createQuestion(prompt, kind, options), 201);
     }
 
     if (method === 'PATCH' && id && uuid.test(id) && !action) {
@@ -167,17 +165,19 @@ async function handle(request: NextRequest, context: { params: Promise<{ path: s
       if (status !== 'open' && status !== 'closed') {
         throw new RequestError(400, 'Geçerli bir soru durumu seç.');
       }
-      const question = await setQuestionStatus(id, status);
+      const question = setQuestionStatus(id, status);
       if (!question) missing();
-      return json(question);
+      return reply(question);
     }
     missing();
   } catch (error) {
-    if (error instanceof RequestError) return json({ error: error.message }, error.status);
+    if (error instanceof RequestError) return reply({ error: error.message }, error.status);
     // Avoid logging SQL parameters or connection secrets.
     console.error('Workshop API error', request.method, error instanceof Error ? error.name : 'UnknownError');
-    return json({ error: 'Atölyeye şu anda erişilemiyor. Biraz sonra tekrar dene.' }, 503);
+    return reply({ error: 'Atölyeye şu anda erişilemiyor. Biraz sonra tekrar dene.' }, 503);
   }
 }
 
-export { handle as GET, handle as POST, handle as PATCH, handle as DELETE };
+const server = createServer({ requestTimeout: 15000, headersTimeout: 10000 }, handle);
+server.listen(Number(process.env.PORT ?? '8080'), process.env.HOST ?? '0.0.0.0');
+process.on('SIGTERM', () => server.close(() => db.close()));

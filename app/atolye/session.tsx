@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { limits, type Role } from '@/lib/workshop/types';
+import { limits, type Role } from '@/workshop-api/contract';
 import { api, ApiError, errorMessage } from './client';
 import { Instructor } from './instructor';
 import { Student } from './student';

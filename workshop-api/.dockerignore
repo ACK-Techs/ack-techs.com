@@ -1,0 +1,8 @@
+*
+!Dockerfile
+!auth.ts
+!contract.ts
+!db.ts
+!http.ts
+!questions.ts
+!schema.sql

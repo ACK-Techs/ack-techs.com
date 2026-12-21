@@ -2,7 +2,7 @@
 
 import { useRef, useState, type FormEvent } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
-import { limits, type InstructorQuestion, type QuestionKind } from '@/lib/workshop/types';
+import { limits, type InstructorQuestion, type QuestionKind } from '@/workshop-api/contract';
 import { api, ApiError, errorMessage, useLive } from './client';
 import type { PanelProps } from './session';
 import styles from './workshop.module.css';

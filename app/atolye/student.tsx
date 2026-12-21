@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { ArrowRight, Check } from 'lucide-react';
-import { limits, type StudentQuestion } from '@/lib/workshop/types';
+import { limits, type StudentQuestion } from '@/workshop-api/contract';
 import { api, ApiError, errorMessage, useLive } from './client';
 import type { PanelProps } from './session';
 import styles from './workshop.module.css';

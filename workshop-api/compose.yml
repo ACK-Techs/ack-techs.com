@@ -1,0 +1,26 @@
+name: ack-workshop
+
+services:
+  api:
+    image: ack-workshop-api:${WORKSHOP_IMAGE_TAG:-local}
+    build: .
+    env_file: .env.production
+    environment:
+      WORKSHOP_DB_PATH: /data/workshop.sqlite
+    ports:
+      - "127.0.0.1:${WORKSHOP_HOST_PORT:-18171}:8080"
+    volumes:
+      - workshop_data:/data
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/atolye/api/health/').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+
+volumes:
+  workshop_data:

@@ -1,6 +1,6 @@
 # ACK Techs
 
-Official website for the ACK Techs team ([ack-techs.com](https://ack-techs.com)), built with Next.js and deployed on Vercel.
+Official website for the ACK Techs team ([ack-techs.com](https://ack-techs.com)), built with Next.js. Vercel serves the static site and routes the workshop API to Hetzner.
 
 ## Key Features
 
@@ -9,11 +9,11 @@ Official website for the ACK Techs team ([ack-techs.com](https://ack-techs.com))
 - **Progressive Motion & Spotlight Effects (`components/motion.tsx`)**: IntersectionObserver-based reveal animations, scroll header state, and pointer-tracking card spotlight variables that respect `prefers-reduced-motion` and degrade cleanly without JavaScript.
 - **Consent-Gated Analytics (`components/AnalyticsConsent.tsx`)**: Opt-in Google Analytics banner persisting user preferences in `localStorage` and clearing `_ga*` cookies on rejection.
 - **Static Pages & SEO**: Prerendered public pages, static robots and sitemap routes, and permanent redirects in `vercel.json`.
-- **Live Workshop**: Student and instructor views under `/atolye/` with a server API and PostgreSQL storage.
+- **Live Workshop**: Student and instructor views under `/atolye/` with a Docker-hosted API and persistent SQLite storage.
 
 ## Tech Stack
 
-- **Framework**: Next.js 16 (App Router)
+- **Framework**: Next.js 16 (App Router, static export)
 - **UI**: React 19, `lucide-react`
 - **Language**: TypeScript 5 (`strict: true`)
 - **Styling**: Tailwind CSS v4 (`@tailwindcss/postcss`) with CSS custom properties and `next/font/google` (`Geist`, `Geist_Mono`)
@@ -67,20 +67,21 @@ npm run typecheck
 npm run build
 ```
 
-`npm run build` produces the Next.js build in `.next/`. Run `npm run start` to serve it locally.
+`npm run build` exports the site to `out/`.
 
 ## Deployment
 
-Pull requests build on Vercel Preview and pushes to `main` deploy to Production. Select the **Next.js** framework preset and use its default output directory. Clear any previous `out` output override before deploying. The public site and workshop pages are prerendered, while `/atolye/api/*` runs on Vercel Functions. The current custom domain, TLS, and redirects serve both.
+Pull requests build on Vercel Preview and pushes to `main` deploy to Production. Vercel publishes the static Next.js export. The rewrite in `vercel.json` sends `/atolye/api/*` requests to the existing Hetzner Nginx TLS endpoint at `first-api.ack-techs.com`. The browser stays on the site domain, where the API sets host-only session cookies.
 
-### Workshop configuration
+### Workshop API
 
-1. Connect a PostgreSQL database to the Vercel project, for example through its Neon integration. Use a pooled TLS connection string as the sensitive server variable `WORKSHOP_DATABASE_URL`. Use an independent database for Preview.
-2. Apply `lib/workshop/schema.sql` to each database using its SQL editor, or run `npm run workshop:migrate` with `WORKSHOP_DATABASE_URL` in the shell. The migration can be run again safely.
-3. Create four separate passwords in the team password manager. Pipe each password into `npm run --silent workshop:password` using the password manager CLI or a hidden shell prompt. The command outputs a salted verifier. Set **WORKSHOP_INSTRUCTORS** as a sensitive Vercel variable containing a JSON object with four unique account names and their verifiers. Use lowercase ASCII letters, digits, underscores or hyphens in account names, for example `egitmen1` through `egitmen4`. Instructors retrieve their own password from their shared vault entry. Rotate an account by generating a new verifier, replacing its JSON value and redeploying.
-4. Deploy after setting the variables. Entry is at `/atolye/`, with direct links at `/atolye/ogrenci/` and `/atolye/egitmen/`. The two roles use separate browser cookies.
+1. Deploy the contents of `workshop-api/` to `/opt/ack-workshop` on Hetzner. Use Node 24 locally to run the API directly. The Docker image includes the runtime.
+2. Create four different passwords in the team's password manager. Pipe each password into `npm run --silent workshop:password` using the password manager CLI or a hidden prompt. Keep the passwords in the password manager. Store the four username/verifier pairs as a JSON object in `WORKSHOP_INSTRUCTORS` in the API's `.env.production` file with mode `0600`. See `workshop-api/env.example` for the allowed website origins. Changing a verifier and recreating the service invalidates that account's existing sessions.
+3. From `/opt/ack-workshop` run `docker compose up -d --build --wait`. The database schema initializes on startup and the `ack-workshop_workshop_data` volume contains `workshop.sqlite` and its WAL files. Use `docker compose restart api` for a restart. Preserve the named volume during updates.
+4. Include `workshop-api/nginx.conf` in the HTTPS server block for `first-api.ack-techs.com`. Validate with `nginx -t`, reload Nginx and check `/atolye/api/health/` over HTTPS before publishing the Vercel rewrite.
+5. Visit `/atolye/`, `/atolye/ogrenci/` and `/atolye/egitmen/` on the public site. Production allows writes from the ACK Techs site origins. To test write flows on a preview, use a separate instance with its own volume and allow its exact frontend origin.
 
-For local development, set these same variables in a git-ignored `.env.local` and run `node --env-file=.env.local scripts/workshop-migrate.mjs` before starting Next.js.
+For local full-stack development, set `WORKSHOP_DB_PATH` to a file in a local writable directory, set `WORKSHOP_INSTRUCTORS` and use `WORKSHOP_ALLOWED_ORIGINS=http://localhost:3000`. Run `node workshop-api/http.ts` and start Next.js with `WORKSHOP_DEV_API_URL=http://localhost:8080 npm run dev`.
 
 ## License
 
