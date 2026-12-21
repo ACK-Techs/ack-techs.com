@@ -49,12 +49,14 @@ function QuestionForm({ onSaved, onExpired }: { onSaved: () => void; onExpired: 
     event.preventDefault();
     const formElement = event.currentTarget;
     const form = new FormData(formElement);
+    const submitter = (event.nativeEvent as SubmitEvent).submitter;
+    const status = submitter instanceof HTMLButtonElement && submitter.value === 'draft' ? 'draft' : 'open';
     setBusy(true);
     setError('');
     try {
       await api('instructor/questions/', {
         method: 'POST',
-        body: JSON.stringify({ kind, prompt: form.get('prompt'), options: form.getAll('option') }),
+        body: JSON.stringify({ kind, prompt: form.get('prompt'), options: form.getAll('option'), status }),
       });
       formElement.reset();
       setOptions([0, 1]);
@@ -106,7 +108,12 @@ function QuestionForm({ onSaved, onExpired }: { onSaved: () => void; onExpired: 
           </fieldset>
         )}
         {error && <p className={styles.error} role="alert">{error}</p>}
-        <button className={styles.primary} disabled={busy}>{busy ? 'Oluşturuluyor…' : 'Taslak oluştur'}</button>
+        <div className={styles.formActions}>
+          <button type="submit" className={styles.primary} disabled={busy}>
+            {busy ? 'Kaydediliyor…' : 'Oluştur ve aç'}
+          </button>
+          <button type="submit" value="draft" className={styles.secondary} disabled={busy}>Taslak kaydet</button>
+        </div>
       </form>
     </section>
   );

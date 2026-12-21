@@ -14,7 +14,9 @@ declare global {
 }
 
 export default function AnalyticsConsent() {
-  const en = usePathname().startsWith('/en/');
+  const pathname = usePathname();
+  const en = pathname.startsWith('/en/');
+  const workshop = pathname === '/atolye' || pathname.startsWith('/atolye/');
   const label = en ? 'Analytics cookies' : 'Analiz çerezleri';
   const [choice, setChoice] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
@@ -59,7 +61,7 @@ export default function AnalyticsConsent() {
     setOpen(false);
   }
 
-  return <div lang={en ? 'en' : 'tr'}>
+  return <div lang={en ? 'en' : 'tr'} className={workshop ? 'workshop-cookie-controls' : undefined}>
     <button className="analytics-settings" onClick={() => setOpen(true)}>
       {en ? 'Cookie preferences' : 'Çerez tercihleri'}
     </button>

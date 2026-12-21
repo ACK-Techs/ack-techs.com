@@ -54,11 +54,11 @@ export function instructorQuestions(): InstructorQuestion[] {
 }
 
 const insertQuestion = db.prepare(`
-  INSERT INTO workshop_questions (id, prompt, kind, options) VALUES (?, ?, ?, ?)
+  INSERT INTO workshop_questions (id, prompt, kind, options, status) VALUES (?, ?, ?, ?, ?)
   RETURNING id, prompt, kind, options, status`);
 
-export function createQuestion(prompt: string, kind: QuestionKind, options: string[]) {
-  return questionFromRow(insertQuestion.get(randomUUID(), prompt, kind, JSON.stringify(options)) as StoredQuestion);
+export function createQuestion(prompt: string, kind: QuestionKind, options: string[], status: 'draft' | 'open') {
+  return questionFromRow(insertQuestion.get(randomUUID(), prompt, kind, JSON.stringify(options), status) as StoredQuestion);
 }
 
 const updateStatus = db.prepare(`
