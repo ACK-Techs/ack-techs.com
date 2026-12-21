@@ -11,17 +11,28 @@ export function errorMessage(error: unknown) {
 }
 
 export async function api<T>(resource: string, options?: RequestInit): Promise<T> {
-  const response = await fetch('/atolye/api/' + resource, {
-    ...options,
-    cache: 'no-store',
-    signal: options?.signal
-      ? AbortSignal.any([options.signal, AbortSignal.timeout(12000)])
-      : AbortSignal.timeout(12000),
-    headers: options?.body ? { 'Content-Type': 'application/json' } : undefined,
-  });
-  const data = await response.json().catch(() => null);
-  if (!response.ok) throw new ApiError(data?.error ?? 'Atölyeye şu anda erişilemiyor.', response.status);
-  return data as T;
+  const controller = new AbortController();
+  const cancel = () => controller.abort();
+  const signal = options?.signal;
+  if (signal?.aborted) cancel();
+  else signal?.addEventListener('abort', cancel, { once: true });
+  const timeout = window.setTimeout(cancel, 12000);
+
+  try {
+    const response = await fetch('/atolye/api/' + resource, {
+      ...options,
+      cache: 'no-store',
+      signal: controller.signal,
+      headers: options?.body ? { 'Content-Type': 'application/json' } : undefined,
+    });
+    const data = await response.json().catch(() => null);
+    if (!response.ok) throw new ApiError(data?.error ?? 'Atölyeye şu anda erişilemiyor.', response.status);
+    if (data === null) throw new Error('Invalid workshop response');
+    return data as T;
+  } finally {
+    window.clearTimeout(timeout);
+    signal?.removeEventListener('abort', cancel);
+  }
 }
 
 export function useLive<T>(resource: string, onExpired: () => void) {

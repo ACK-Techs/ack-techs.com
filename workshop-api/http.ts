@@ -141,10 +141,14 @@ async function handle(request: IncomingMessage, response: ServerResponse) {
     if (method === 'GET' && !id) return reply(instructorQuestions());
 
     if (method === 'POST' && !id) {
-      const { kind, prompt: input, options: choices } = await readBody(request);
+      const { kind, prompt: input, options: choices, status = 'draft' } = await readBody(request);
       const prompt = field(input, limits.prompt);
       if (!prompt || (kind !== 'choice' && kind !== 'text')) {
         throw new RequestError(400, 'Soru metnini ve türünü seç.');
+      }
+
+      if (status !== 'draft' && status !== 'open') {
+        throw new RequestError(400, 'Geçerli bir soru durumu seç.');
       }
 
       let options: string[] = [];
@@ -157,7 +161,7 @@ async function handle(request: IncomingMessage, response: ServerResponse) {
           throw new RequestError(400, 'Her şık için farklı bir metin gir.');
         }
       }
-      return reply(createQuestion(prompt, kind, options), 201);
+      return reply(createQuestion(prompt, kind, options, status), 201);
     }
 
     if (method === 'PATCH' && id && uuid.test(id) && !action) {
