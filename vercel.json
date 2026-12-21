@@ -10,5 +10,11 @@
       "destination": "/projeler/cluesight/",
       "permanent": true
     }
+  ],
+  "rewrites": [
+    {
+      "source": "/atolye/api/:path*",
+      "destination": "https://first-api.ack-techs.com/atolye/api/:path*"
+    }
   ]
 }

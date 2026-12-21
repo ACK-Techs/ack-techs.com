@@ -28,6 +28,8 @@ yarn-error.log*
 
 # local environment
 .env*
+/workshop-api/.env*
+/workshop-api/data/
 
 # deployment and generated files
 .vercel
