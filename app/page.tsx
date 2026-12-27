@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Image from 'next/image';
 import {
   ArrowDownRight,
@@ -11,11 +12,43 @@ import {
   Sparkle,
 } from 'lucide-react';
 import { projects, turflineLinks, type Accent } from '@/lib/projects';
-import { ackPath } from '@/lib/paths';
+import { ackPath, ackSiteUrl } from '@/lib/paths';
 import { team } from '@/lib/team';
 import { FounderSection } from '@/components/founder-section';
 import { LogoMark } from '@/components/logo';
 import { Motion } from '@/components/motion';
+
+export const metadata: Metadata = {
+  alternates: { canonical: '/' },
+};
+
+const organizationId = ackSiteUrl + '/#organization';
+const searchIdentity = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Organization',
+      '@id': organizationId,
+      name: 'ACK Techs',
+      url: ackSiteUrl + '/',
+      logo: {
+        '@type': 'ImageObject',
+        url: ackSiteUrl + '/favicon.png',
+        width: 192,
+        height: 192,
+      },
+      sameAs: ['https://github.com/ACK-Techs', 'https://www.linkedin.com/company/ack-techs/'],
+    },
+    {
+      '@type': 'WebSite',
+      '@id': ackSiteUrl + '/#website',
+      name: 'ACK Techs',
+      url: ackSiteUrl + '/',
+      inLanguage: 'tr',
+      publisher: { '@id': organizationId },
+    },
+  ],
+};
 
 const tickerItems = [
   'ÜRÜN TASARIMI',
@@ -51,6 +84,10 @@ export default function Home() {
 
   return (
     <main id="top">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(searchIdentity) }}
+      />
       <Motion />
 
       <header className="site-header" aria-label="Site üst menüsü">
