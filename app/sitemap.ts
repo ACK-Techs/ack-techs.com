@@ -1,17 +1,18 @@
 import type { MetadataRoute } from 'next';
+import { ackSiteUrl } from '@/lib/paths';
 import { projects } from '@/lib/projects';
 
 export const dynamic = 'force-static';
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
-    { url: 'https://ack-techs.com/', priority: 1 },
-    { url: 'https://ack-techs.com/privacy/' },
-    { url: 'https://ack-techs.com/turfline/privacy/' },
-    { url: 'https://ack-techs.com/en/privacy/' },
-    { url: 'https://ack-techs.com/en/turfline/privacy/' },
+    { url: ackSiteUrl + '/', priority: 1 },
+    { url: ackSiteUrl + '/privacy/' },
+    { url: ackSiteUrl + '/turfline/privacy/' },
+    { url: ackSiteUrl + '/en/privacy/' },
+    { url: ackSiteUrl + '/en/turfline/privacy/' },
     ...projects.map((project) => ({
-      url: `https://ack-techs.com/projeler/${project.slug}/`,
+      url: `${ackSiteUrl}/projeler/${project.slug}/`,
       priority: 0.8,
     })),
   ];

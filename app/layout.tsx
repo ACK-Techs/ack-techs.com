@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { Geist, Geist_Mono } from 'next/font/google';
 import './globals.css';
 import AnalyticsConsent from '@/components/AnalyticsConsent';
+import { ackSiteUrl } from '@/lib/paths';
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -19,7 +20,7 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://ack-techs.com'),
+  metadataBase: new URL(ackSiteUrl),
   title: 'ACK Techs — Birlikte Üretiyoruz',
   description:
     'ACK Techs ekibi, ürünleri, hedefleri ve birlikte çalışma kültürü.',
@@ -31,6 +32,7 @@ export const metadata: Metadata = {
     'tasarım',
   ],
   openGraph: {
+    siteName: 'ACK Techs',
     title: 'ACK Techs — Birlikte Üretiyoruz',
     description:
       'Fikirden çalışan ürüne. Ekibimizi, üretimlerimizi ve çalışma kültürümüzü keşfedin.',
@@ -53,7 +55,11 @@ export const metadata: Metadata = {
     images: ['/og.png'],
   },
   icons: {
-    icon: '/favicon.svg',
+    icon: [
+      { url: '/favicon.png', type: 'image/png', sizes: '192x192' },
+      { url: '/favicon.svg', type: 'image/svg+xml', sizes: 'any' },
+    ],
+    apple: '/favicon.png',
   },
 };
 
