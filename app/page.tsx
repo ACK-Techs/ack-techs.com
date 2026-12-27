@@ -34,11 +34,15 @@ const productColors: Record<Accent, string> = {
 };
 
 const productHighlights: Record<string, { value: string; label: string }> = {
+  turfline: { value: '2 spor', label: 'Koşu ve bisiklet için ayrı haritalar' },
+  cluesight: { value: '15 gün', label: 'Kontrollü prototip testi' },
+  immense: { value: '1.000+', label: 'İndirme (ürün sitesi verisi)' },
   'ev-karnesi': { value: 'Karar', label: 'Evinizi tanıyarak seçin' },
   demandrift: { value: 'Keşif', label: 'Fikrinizin potansiyelini görün' },
+  'first-step-into-path': { value: '4 ürün', label: 'Proje, iş, mentorluk ve yarışma' },
+  trading: { value: '12 cüzdan', label: 'Pilot kapsamında değerlendirildi' },
+  'ai-native-language': { value: 'Rust', label: 'Yapısal kod düzenleme' },
   steward: { value: 'Destek', label: 'İşinize odaklanın' },
-  cluesight: { value: 'Gözlem', label: 'Sistemlerinizi anlayın' },
-  'first-step-into-path': { value: 'Deneyim', label: 'İlk adımınızı atın' },
 };
 
 export default function Home() {

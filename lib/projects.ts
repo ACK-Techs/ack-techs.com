@@ -359,8 +359,8 @@ SOAK_HOURS=24 ./scripts/soak_24h.sh`,
   {
     slug: 'cluesight',
     name: 'ClueSight',
-    type: 'Gözlemlenebilirlik CLI’ı',
-    status: 'Geliştiriliyor',
+    type: 'Altyapı gözlemlenebilirliği',
+    status: 'Prototip test edildi',
     accent: 'blue',
     cardClassName: 'project-card',
     preview: {
@@ -370,13 +370,26 @@ SOAK_HOURS=24 ./scripts/soak_24h.sh`,
       height: 941,
     },
     cardDescription:
-      'Metrik, log ve trace’i tek terminal akışında toplayan ajan tabanlı CLI ve salt-okunur gözlemlenebilirlik ağ geçidi.',
+      'DevOps ekiplerinin metrikleri, logları ve işlem izlerini birlikte incelemesine yardımcı olan, kendi altyapılarında çalıştırabildikleri yapay zekâ asistanı.',
     tags: ['Python', 'FastAPI', 'Kubernetes', 'OpenTelemetry'],
     lead: [
       'ClueSight; ajan tabanlı bir Python CLI’ı, salt-okunur bir gözlemlenebilirlik ağ geçidi ve gerçekçi bir çok servisli test platformu etrafında kurulmuş, portföy düzeyinde bir gözlemlenebilirlik ve altyapı otomasyonu projesidir. Operatörlerin metrik, log, trace, yapılandırma ve dağıtım durumunu tek bir terminal akışından daha güvenli biçimde incelemesi gereken yerel laboratuvarlar ve Kubernetes/COS tarzı ortamlar için tasarlanmıştır.',
       'Ürünün çekirdeği ClueSight CLI’dır: tek seferlik istemler çalıştırabilen, REPL başlatabilen, yapılandırmayı inceleyebilen, health check yapabilen, yerel gözlemlenebilirlik yığınları kurabilen ve ağ geçidi destekli bir telemetri katmanını sorgulayabilen bir Python komut satırı asistanı. Ağ geçidi; Prometheus, Loki ve Tempo erişimini tek bir salt-okunur HTTP API’si arkasında tutar, böylece CLI her arka uç URL’ini doğrudan bilmek zorunda kalmaz.',
     ],
     sections: [
+      {
+        id: 'prototip-testleri',
+        title: 'Prototip testleri',
+        blocks: [
+          {
+            kind: 'text',
+            body: [
+              'ClueSight prototipini çok servisli bir altyapının test kopyasında 15 gün değerlendirdik. Ekip, önerilen çözümleri kopyada uygulayıp sonuçları inceledi.',
+              'Bu çalışmadan çıkan öncelikler, daha fazla sorun türünü tespit etmek ve ajan akışındaki tekrarları azaltmak. Yeni senaryolarla test kapsamını genişletiyoruz.',
+            ],
+          },
+        ],
+      },
       {
         id: 'problem-ve-hedefler',
         title: 'Problem ve hedefler',
@@ -1496,10 +1509,80 @@ curl http://localhost:8083/health`,
 ];
 
 
+const turfline: Project = {
+  slug: 'turfline',
+  name: 'Turfline',
+  type: 'Koşu ve bisiklet',
+  status: 'App Store’da yayında',
+  accent: 'lime',
+  cardClassName: 'project-card project-card--featured',
+  cardDescription: 'Koştuğunuz veya bisikletle tamamladığınız kapalı rotalar haritada sizin alanınıza dönüşür. Alanınızı korumak, büyütmek ve geri kazanmak her antrenmana yeni bir hedef verir.',
+  tags: ['GPS', 'Alan kazanma', 'Koşu ve bisiklet'],
+  lead: [
+    'Turfline, koşu ve bisiklet aktivitelerini harita üzerinde oynanan bir alan mücadelesine dönüştürür. Kapalı bir rota tamamladığınızda çevrelediğiniz alanı kazanırsınız.',
+    'Başka bir rotayla çakışan alan el değiştirebilir. Koşu ve bisiklet için haritalar ve sıralamalar ayrı ilerler.',
+  ],
+  sections: [
+    {
+      id: 'saha-testleri',
+      title: 'İlk kullanıcılar',
+      blocks: [
+        { kind: 'text', body: ['Ürünü geliştirmeden önce 20’den fazla kişiyle görüştük. Düzenli koşanların yanı sıra yeni başlayan ve ilk etkinliklerinden sonra koşuya ara veren kişileri dinledik. İlk saha testlerine bu görüşmelerde tanıştığımız kullanıcılarla başladık.'] },
+      ],
+    },
+    {
+      id: 'indir',
+      title: 'Turfline’ı deneyin',
+      blocks: [
+        {
+          kind: 'links',
+          items: [
+            { label: 'App Store’dan indirin', href: 'https://apps.apple.com/tr/app/turfline/id6849029060' },
+            { label: 'Android kapalı testine başvurun', href: 'https://turflineapp.com/#erken-erisim' },
+            { label: 'Turfline web sitesi', href: 'https://turflineapp.com/' },
+          ],
+        },
+      ],
+    },
+  ],
+};
+
+const immense: Project = {
+  slug: 'immense',
+  name: 'Immense',
+  type: 'Sosyal fitness',
+  status: 'iOS ve Android’de yayında',
+  accent: 'peach',
+  cardClassName: 'project-card',
+  cardDescription: 'Antrenman takibi, beslenme, koçluk ve spor topluluğu tek uygulamada. Gelişiminizi takip edin, koçunuzla program yürütün ve antrenmanlarınızı paylaşın.',
+  tags: ['Fitness', 'Beslenme', 'Koçluk'],
+  lead: [
+    'Immense’te sporcular antrenmanlarını ve beslenmelerini kaydedebilir, ilerlemelerini takip edebilir ve aynı salonda spor yapan kişilerle bağlantı kurabilir.',
+    'Koçlar üyelerine program atayabilir, antrenman ve beslenme kayıtlarını inceleyebilir ve geri bildirim verebilir.',
+  ],
+  sections: [
+    {
+      id: 'mobil-uygulama',
+      title: 'Immense’i indirin',
+      blocks: [
+        {
+          kind: 'links',
+          items: [
+            { label: 'App Store', href: 'https://apps.apple.com/tr/app/immense-fitness-social-media/id6761395865' },
+            { label: 'Google Play', href: 'https://play.google.com/store/apps/details?hl=tr&id=com.immense.app' },
+            { label: 'Immense web sitesi', href: 'https://immense-app.com/', note: 'Ürün ekranları ve yayımlanan indirme bilgisi.' },
+          ],
+        },
+      ],
+    },
+  ],
+};
+
 const evKarnesi: Project = {
   ...projectArchive.find((project) => project.slug === 'ev-karnesi')!,
-  type: 'Evinizi tanıyın, kararınızı netleştirin',
-  cardDescription: 'Bir evin size uygun olup olmadığını ilan fotoğraflarından anlayamazsınız. Ev Karnesi; binayı, çevresini, ulaşım olanaklarını ve günlük yaşam koşullarını bir araya getirerek seçeneklerinizi karşılaştırmanıza, doğru soruları sormanıza ve daha bilinçli karar vermenize yardımcı olur.',
+  type: 'Konut karar desteği',
+  status: 'Demo hazır',
+  cardDescription: 'Ev alırken veya kiralarken konutun çevresini, ulaşım olanaklarını ve günlük yaşam koşullarını kaynaklarıyla birlikte inceleyin.',
   tags: ['Ev karşılaştırma', 'Mahalle ve ulaşım', 'Yaşam koşulları'],
   lead: [
     'Yeni bir ev, yeni bir hayat demek. Ev Karnesi, satın almayı ya da kiralamayı düşündüğünüz evi ve çevresini daha yakından tanımanız için tasarlanıyor.',
@@ -1524,25 +1607,122 @@ const evKarnesi: Project = {
   ],
 };
 
+const demandRift: Project = {
+  ...projectArchive.find((project) => project.slug === 'demandrift')!,
+  status: 'Prototip test edildi',
+  cardDescription: 'Bir ürün fikri için araştırma planı hazırlar, rakipler ve müşteri sorunları hakkında kanıt toplar, bulguları kaynaklarıyla raporlar.',
+  lead: [
+    'DemandRift, ilk ürün fikrini değerlendiren girişimcilerin pazar araştırmasını tek çalışma alanında yürütmesini sağlar. Araştırma soruları, kaynaklar ve kullanılan kanıtlar proje bazında kaydedilir.',
+  ],
+  sections: [
+    {
+      id: 'arastirma-akisi',
+      title: 'Fikirden karar raporuna',
+      blocks: [
+        {
+          kind: 'list',
+          ordered: true,
+          items: [
+            'Fikri araştırma sorularına ve incelenecek kaynaklara dönüştürün.',
+            'Onaylanan kaynaklardan gelen bulguları birleştirin ve tekrarları ayıklayın.',
+            'Bulguları, karşı kanıtları ve yanıtlanmamış soruları kaynaklarıyla değerlendirin.',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'urun-durumu',
+      title: 'Ürün durumu',
+      blocks: [{ kind: 'text', body: ['Araştırma akışı ve web arayüzü geliştirildi. Testler hesap, proje ve araştırma senaryolarını kapsadı. Canlı kaynaklarla baştan sona doğrulama sonraki adım.'] }],
+    },
+  ],
+};
+
 const firstStep: Project = {
   slug: 'first-step-into-path',
-  name: 'FIRST STEP INTO PATH',
-  type: 'Kariyere ilk adım',
-  status: 'Çok yakında',
+  name: 'FIRST · STEP · INTO · PATH',
+  type: 'Öğrenci kariyer ekosistemi',
+  status: 'İlk sürümler hazır',
   accent: 'lime',
   cardClassName: 'project-card',
-  cardDescription: 'Açık kaynağa ilk katkıdan küçük ücretli işlere, gerçek müşterilerle çalışmaktan deneyimli isimlerin rehberliğine uzanan bir yol. Yolun sonunda, şirketlerin gerçek problemlerini çözerek yeteneğini gösterebileceğin fırsatlar var. Çok yakında daha fazla detay paylaşacağız.',
-  tags: ['Açık kaynak', 'Gerçek deneyim', 'Mentorluk'],
-  lead: ['Açık kaynağa ilk katkıdan küçük ücretli işlere, gerçek müşterilerle çalışmaktan deneyimli isimlerin rehberliğine uzanan bir yol. Yolun sonunda, şirketlerin gerçek problemlerini çözerek yeteneğini gösterebileceğin fırsatlar var. Çok yakında daha fazla detay paylaşacağız.'],
-  sections: [],
+  cardDescription: 'Öğrencilerin gerçek projelere katılmasını, ücretli iş almasını, mentorlarla çalışmasını ve şirket problemleri üzerinden becerilerini göstermesini amaçlayan dört ürün.',
+  tags: ['Açık kaynak', 'Ücretli işler', 'Mentorluk'],
+  lead: ['Üniversite öğrencileri ve yeni mezunlar, ekiplerde üstlendikleri görevleri ve tamamladıkları işleri göstererek bir portföy oluşturabilir. Dört ürün, bu sürecin farklı adımlarına odaklanır.'],
+  sections: [
+    {
+      id: 'dort-urun',
+      title: 'Dört ürünün kapsamı',
+      blocks: [
+        {
+          kind: 'table',
+          head: ['Ürün', 'Kapsam', 'Aşama'],
+          rows: [
+            ['FIRST', 'Proje keşfi, ekip kurma ve açık kaynak katkısı', 'İlk sürüm hazır'],
+            ['STEP', 'Öğrenci ekipleriyle ücretli çalışma', 'İlk sürüm hazır, canlı ödeme doğrulaması bekliyor'],
+            ['INTO', 'Proje ve kariyer mentorluğu', 'Ürün kapsamı tanımlandı'],
+            ['PATH', 'Şirket problemleri üzerine yetenek yarışmaları', 'Fikir aşaması'],
+          ],
+        },
+        { kind: 'links', items: [{ label: 'Ürünleri GitHub’da inceleyin', href: 'https://github.com/caglarkc/4-product-one-community' }] },
+      ],
+    },
+  ],
+};
+
+const trading: Project = {
+  slug: 'trading',
+  name: 'Trading',
+  type: 'Sanal işlem araştırması',
+  status: 'Pilot tamamlandı',
+  accent: 'blue',
+  cardClassName: 'project-card',
+  cardDescription: 'Yapay zekâ modellerinin piyasa kararlarını bağımsız sanal cüzdanlarda deneyin. Emirleri, işlem maliyetlerini ve portföy değişimlerini bir gözlem panelinde karşılaştırın.',
+  tags: ['Sanal işlem', 'Yapay zekâ', 'Piyasa verisi'],
+  lead: ['Trading, dil modellerinin piyasa verileriyle nasıl karar verdiğini incelemek için geliştirdiğimiz bir araştırma platformu. Simülasyon, her cüzdanın emirlerini, pozisyonlarını ve işlem maliyetlerini ayrı ayrı kaydeder.'],
+  sections: [
+    {
+      id: 'sanal-pilot',
+      title: 'Sanal işlem pilotu',
+      blocks: [
+        { kind: 'text', body: ['12 Ekim–19 Kasım 2026 dönemindeki pilotta, fiyatlaması tamamlanabilen 12 sanal cüzdanın sonuçları değerlendirildi.'] },
+        { kind: 'links', items: [{ label: 'Pilot yöntemi ve sonuçları', href: 'https://github.com/caglarkc/trading#peak-virtual-pilot-returns' }] },
+      ],
+    },
+  ],
+};
+
+const aiNativeLanguage: Project = {
+  slug: 'ai-native-language',
+  name: 'AI Native Language',
+  type: 'Rust ve yapay zekâ araştırması',
+  status: 'Araştırma ve geliştirme',
+  accent: 'lilac',
+  cardClassName: 'project-card',
+  cardDescription: 'P-Rust, yapay zekâ modellerinin Rust projelerinde belirli kod parçalarını hedefleyip doğrulanabilir düzenlemeler yapmasını araştırıyor.',
+  tags: ['Rust', 'Kod düzenleme', 'Dil modelleri'],
+  lead: ['P-Rust, Rust kaynak kodunu yorum ve biçimlendirmeyi koruyan yapısal bir temsile dönüştürmeyi hedefliyor. Model, belirli bir kod parçasına düzenleme önerecek. Sonuç Rust derleyicisi ve test araçlarıyla kontrol edilecek.'],
+  sections: [
+    {
+      id: 'arastirma-durumu',
+      title: 'Araştırma durumu',
+      blocks: [
+        { kind: 'text', body: ['Dönüştürücünün bazı bileşenleri uygulanıp test edildi. Uçtan uca dönüşüm, model eğitimi ve düz Rust ile karşılaştırmalı ölçüm sıradaki araştırma adımları.'] },
+        { kind: 'links', items: [{ label: 'P-Rust tasarımı ve araştırma kayıtları', href: 'https://github.com/caglarkc/ai-native-language' }] },
+      ],
+    },
+  ],
 };
 
 export const projects: Project[] = [
-  evKarnesi,
-  projectArchive.find((project) => project.slug === 'demandrift')!,
-  projectArchive.find((project) => project.slug === 'steward')!,
+  turfline,
   projectArchive.find((project) => project.slug === 'cluesight')!,
+  immense,
+  evKarnesi,
+  demandRift,
   firstStep,
+  trading,
+  aiNativeLanguage,
+  projectArchive.find((project) => project.slug === 'steward')!,
 ];
 
 export function getProject(slug: string): Project | undefined {
