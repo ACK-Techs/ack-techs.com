@@ -1509,6 +1509,12 @@ curl http://localhost:8083/health`,
 ];
 
 
+export const turflineLinks = {
+  appStore: 'https://apps.apple.com/tr/app/turfline/id6849029060',
+  androidTest: 'https://turflineapp.com/#erken-erisim',
+  website: 'https://turflineapp.com/',
+};
+
 const turfline: Project = {
   slug: 'turfline',
   name: 'Turfline',
@@ -1516,6 +1522,12 @@ const turfline: Project = {
   status: 'App Store’da yayında',
   accent: 'lime',
   cardClassName: 'project-card project-card--featured',
+  preview: {
+    src: '/projects/turfline/turfline-banner.webp',
+    alt: 'Turfline’ın koşan kaplumbağa maskotu: Koş, kazan, haritayı boya.',
+    width: 1024,
+    height: 500,
+  },
   cardDescription: 'Koştuğunuz veya bisikletle tamamladığınız kapalı rotalar haritada sizin alanınıza dönüşür. Alanınızı korumak, büyütmek ve geri kazanmak her antrenmana yeni bir hedef verir.',
   tags: ['GPS', 'Alan kazanma', 'Koşu ve bisiklet'],
   lead: [
@@ -1537,9 +1549,9 @@ const turfline: Project = {
         {
           kind: 'links',
           items: [
-            { label: 'App Store’dan indirin', href: 'https://apps.apple.com/tr/app/turfline/id6849029060' },
-            { label: 'Android kapalı testine başvurun', href: 'https://turflineapp.com/#erken-erisim' },
-            { label: 'Turfline web sitesi', href: 'https://turflineapp.com/' },
+            { label: 'App Store’dan indirin', href: turflineLinks.appStore },
+            { label: 'Android kapalı testine başvurun', href: turflineLinks.androidTest },
+            { label: 'Turfline web sitesi', href: turflineLinks.website },
           ],
         },
       ],

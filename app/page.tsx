@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import {
   ArrowDownRight,
   ArrowRight,
@@ -9,7 +10,7 @@ import {
   Palette,
   Sparkle,
 } from 'lucide-react';
-import { projects, type Accent } from '@/lib/projects';
+import { projects, turflineLinks, type Accent } from '@/lib/projects';
 import { ackPath } from '@/lib/paths';
 import { team } from '@/lib/team';
 import { FounderSection } from '@/components/founder-section';
@@ -34,7 +35,6 @@ const productColors: Record<Accent, string> = {
 };
 
 const productHighlights: Record<string, { value: string; label: string }> = {
-  turfline: { value: '2 spor', label: 'Koşu ve bisiklet için ayrı haritalar' },
   cluesight: { value: '15 gün', label: 'Kontrollü prototip testi' },
   immense: { value: '1.000+', label: 'İndirme (ürün sitesi verisi)' },
   'ev-karnesi': { value: 'Karar', label: 'Evinizi tanıyarak seçin' },
@@ -47,6 +47,7 @@ const productHighlights: Record<string, { value: string; label: string }> = {
 
 export default function Home() {
   const ticker = [...tickerItems, ...tickerItems];
+  const otherProjects = projects.filter((project) => project.slug !== 'turfline');
 
   return (
     <main id="top">
@@ -122,6 +123,73 @@ export default function Home() {
         </div>
       </div>
 
+      <section id="urunler" className="turfline-feature container" aria-labelledby="turfline-title">
+        <div className="card turfline-feature-card">
+          <div className="turfline-feature-copy">
+            <h2 id="turfline-title">
+              <Image
+                className="turfline-feature-logo"
+                src={ackPath('/projects/turfline/turfline-logo.webp')}
+                width={1200}
+                height={262}
+                alt="Turfline"
+                unoptimized
+              />
+            </h2>
+            <p className="turfline-feature-tagline">Koştuğun yer senin.</p>
+            <p className="turfline-feature-description">
+              Koş ya da pedal çevir. Kapattığın tur haritada senin alanına
+              dönüşür. Bir sonraki antrenmanda alanını büyüt ya da geri kazan.
+            </p>
+            <div className="turfline-feature-actions">
+              <a className="turfline-store-link" href={turflineLinks.appStore} aria-label="Turfline’ı App Store’dan indirin">
+                <Image
+                  src={ackPath('/projects/turfline/app-store-tr.svg')}
+                  width={151}
+                  height={40}
+                  alt=""
+                  unoptimized
+                />
+              </a>
+              <a className="btn btn--sm turfline-android-link" href={turflineLinks.androidTest}>
+                Android kapalı testi <ArrowUpRight aria-hidden="true" />
+              </a>
+            </div>
+            <div className="turfline-feature-links">
+              <a href={ackPath('/projeler/turfline/')}>Turfline detayları <ArrowUpRight aria-hidden="true" /></a>
+              <a href="#diger-urunler">Diğer ürünler <ArrowDownRight aria-hidden="true" /></a>
+            </div>
+          </div>
+
+          <div className="turfline-feature-visual">
+            <Image
+              className="turfline-feature-mascot"
+              src={ackPath('/projects/turfline/maskot-kosu.webp')}
+              width={728}
+              height={900}
+              alt=""
+              unoptimized
+            />
+            <Image
+              className="turfline-feature-screen"
+              src={ackPath('/projects/turfline/ekran-harita.webp')}
+              width={720}
+              height={1596}
+              alt="Turfline haritasında kazanılan alan ve koşu ile bisiklet seçenekleri"
+              unoptimized
+            />
+            <Image
+              className="turfline-feature-screen turfline-feature-screen--profile"
+              src={ackPath('/projects/turfline/ekran-rozetler.webp')}
+              width={720}
+              height={1591}
+              alt="Turfline profilinde spor mesafeleri, kazanılan alan ve rozetler"
+              unoptimized
+            />
+          </div>
+        </div>
+      </section>
+
       <FounderSection />
 
       <section id="ekip" className="section container">
@@ -189,12 +257,12 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="urunler" className="section section--tight-top container">
+      <section id="diger-urunler" className="section section--tight-top container">
         <div className="section-heading" data-reveal>
           <div>
             <span className="eyebrow eyebrow--brand"><i /> 02 — Ürünler</span>
             <h2>
-              <span className="gradient-text">Şu an ne üretiyoruz?</span>
+              <span className="gradient-text">Diğer ürünler</span>
             </h2>
           </div>
           <p className="section-copy">
@@ -205,9 +273,9 @@ export default function Home() {
         </div>
 
         <div className="products-list">
-          {projects.map((project, index) => {
+          {otherProjects.map((project, index) => {
             const metric = productHighlights[project.slug] ?? {
-              value: String(index + 1).padStart(2, '0'),
+              value: String(index + 2).padStart(2, '0'),
               label: project.type,
             };
 
@@ -222,7 +290,7 @@ export default function Home() {
                 data-reveal
               >
                 <div className="product-number">
-                  {String(index + 1).padStart(2, '0')}
+                  {String(index + 2).padStart(2, '0')}
                 </div>
                 <div className="product-body">
                   <div className="flex flex-wrap items-center gap-3">
